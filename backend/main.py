@@ -1,4 +1,4 @@
-# backend/main.py — FastAPI chat API for the customer support agent
+# backend/main.py — FastAPI chat API for Agent One
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-APP_NAME = "agent_one_support"
+APP_NAME = "agent_one"
 
 
 class ChatRequest(BaseModel):
@@ -41,11 +41,11 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("Missing GOOGLE_API_KEY in .env")
 
     # Import after env load so the agent module sees the key
-    from support_agent import support_agent, support_toolset
+    from root_agent import all_toolsets, root_agent
 
     session_service = InMemorySessionService()
     runner = Runner(
-        agent=support_agent,
+        agent=root_agent,
         app_name=APP_NAME,
         session_service=session_service,
     )
@@ -54,10 +54,11 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        await support_toolset.close()
+        for toolset in all_toolsets:
+            await toolset.close()
 
 
-app = FastAPI(title="Agent One Support API", lifespan=lifespan)
+app = FastAPI(title="Agent One API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -96,6 +97,7 @@ async def chat(body: ChatRequest) -> ChatResponse:
 
     reply_parts: list[str] = []
     try:
+        print("body.message", body.message)
         async for event in runner.run_async(
             user_id=user_id,
             session_id=session_id,
@@ -118,14 +120,14 @@ async def chat(body: ChatRequest) -> ChatResponse:
             detail = str(exc)
         raise HTTPException(
             status_code=502,
-            detail=f"Support agent failed: {detail}",
+            detail=f"Agent failed: {detail}",
         ) from exc
 
     reply = "\n".join(reply_parts).strip()
     if not reply:
         raise HTTPException(
             status_code=502,
-            detail="The support agent returned an empty response.",
+            detail="The agent returned an empty response.",
         )
 
     return ChatResponse(reply=reply, session_id=session_id)

@@ -16,7 +16,7 @@ const SESSION_KEY = 'agent_one_support_session_id'
 const WELCOME: Message = {
   id: 'welcome',
   role: 'assistant',
-  text: 'Hi — I can help with orders, shipping, returns, and billing. Try asking about order ORD-1001 or our return policy.',
+  text: 'Hi — I can help with orders, shipping, returns, billing, and New York weather. Try asking about order ORD-1001 or “What’s the weather in NYC?”',
 }
 
 function loadSessionId(): string | null {
@@ -111,26 +111,25 @@ export default function App() {
       <main className="shell">
         <header className="brand">
           <p className="brand-name">Agent One</p>
-          <h1>Customer Support</h1>
+          <h1>Support &amp; Weather</h1>
           <p className="lede">
-            Ask about orders, shipping, returns, or billing — we&apos;re here to
-            help.
+            Ask about orders, shipping, returns, billing, or New York weather.
           </p>
         </header>
 
-        <section className="chat" aria-label="Support conversation">
+        <section className="chat" aria-label="Agent conversation">
           <div className="messages" ref={listRef} role="log" aria-live="polite">
             {messages.map((m) => (
               <div key={m.id} className={`bubble ${m.role}`}>
                 <span className="label">
-                  {m.role === 'user' ? 'You' : 'Support'}
+                  {m.role === 'user' ? 'You' : 'Agent'}
                 </span>
                 <p>{m.text}</p>
               </div>
             ))}
             {pending && (
               <div className="bubble assistant pending">
-                <span className="label">Support</span>
+                <span className="label">Agent</span>
                 <p className="typing">
                   <span />
                   <span />

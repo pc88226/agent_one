@@ -18,6 +18,7 @@ mcp = FastMCP(
 @mcp.tool()
 def lookup_order_status(order_id: str) -> str:
     """Look up the status of a customer order by order ID (e.g. ORD-1001)."""
+    print("lookup_order_status", order_id)
     key = order_id.strip().upper()
     order = fetch_order(key)
     if not order:
