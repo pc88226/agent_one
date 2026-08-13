@@ -42,6 +42,7 @@ export default function App() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -50,8 +51,17 @@ export default function App() {
 
   useEffect(() => {
     const el = listRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (el) {
+      el.scrollTop = el.scrollHeight
+    }
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages, pending])
+
+  useEffect(() => {
+    if (!pending) {
+      inputRef.current?.focus()
+    }
+  }, [pending, messages])
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -85,7 +95,6 @@ export default function App() {
       setError(msg)
     } finally {
       setPending(false)
-      inputRef.current?.focus()
     }
   }
 
@@ -129,6 +138,7 @@ export default function App() {
                 </p>
               </div>
             )}
+            <div ref={bottomRef} aria-hidden="true" />
           </div>
 
           {error && (

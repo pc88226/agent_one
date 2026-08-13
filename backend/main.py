@@ -41,7 +41,7 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("Missing GOOGLE_API_KEY in .env")
 
     # Import after env load so the agent module sees the key
-    from support_agent import support_agent
+    from support_agent import support_agent, support_toolset
 
     session_service = InMemorySessionService()
     runner = Runner(
@@ -51,7 +51,10 @@ async def lifespan(app: FastAPI):
     )
     app.state.session_service = session_service
     app.state.runner = runner
-    yield
+    try:
+        yield
+    finally:
+        await support_toolset.close()
 
 
 app = FastAPI(title="Agent One Support API", lifespan=lifespan)
